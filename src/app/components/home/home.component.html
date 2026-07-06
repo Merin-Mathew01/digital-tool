@@ -1,0 +1,23 @@
+<div class="landing-container">
+    <div class="welcome-section">
+        <h1>Welcome</h1>
+    </div>
+    <div class="upload-card">
+        <input (change)="uploadFile($event)" type="file" accept=".xlsx,.xls" hidden #fileInput>
+        <div class="drop-zone" (click)="fileInput.click()">
+            Click here to Upload a excel file
+        </div>
+    </div>
+    @if(gridData().length>0){
+    <h2>Employee Data</h2>
+    <input type="text" placeholder="Search by Employee Name.." (input)="search($event)">
+    <kendo-grid [kendoGridBinding]="gridData()" [pageable]="true" [pageSize]="10" filterable="menu">
+        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="ID" title="ID"> </kendo-grid-column>
+        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Name" title="Employee Name"> </kendo-grid-column>
+        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Designation" title="Designation"> </kendo-grid-column>
+        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Department" title="Department"> </kendo-grid-column>
+        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Status" title="Status"> </kendo-grid-column>
+        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Salary" title="Salary"> </kendo-grid-column>
+    </kendo-grid>
+    }
+</div>

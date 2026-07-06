@@ -1,0 +1,52 @@
+$text:#1f2937;
+$border:#cbd5e1;
+$primary:rgba(192, 162, 240, 0.87);
+.landing-container{
+    min-height: 100vh;
+    background: linear-gradient(135deg,#cfe0f7,#ecdffa);
+    padding: 40px;
+}
+
+.welcome-section{
+    text-align: center;
+    margin-bottom: 35px;
+    h1{
+        font-size: 35px;
+        color: $text;
+        margin-bottom: 10px;
+    }
+}
+
+.upload-card{
+    display: flex;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.drop-zone{
+    width: 400px;
+    padding: 50px 30px;
+    border: 1px dashed $border;
+    border-radius: 12px;
+    background-color: white;
+    text-align: center;
+    cursor: pointer;
+    &:hover{
+        border-color: $primary;
+        background-color: #e5eaf1;
+    }
+}
+
+h2{
+    text-align: center;
+}
+
+input{
+    border: none;
+    outline: none;
+    padding: 12px 10px;
+    font-size: 15px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    width: 25%;
+}

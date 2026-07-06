@@ -1,0 +1,73 @@
+// colors
+$primary-color: #304fa3;
+$primary-hover:rgb(142, 104, 230);
+$background-color:white;
+$text-color:black;
+$error-color:red;
+$border-color:#606264;
+$card-shadow:0 10px 25px rgba(0, 0, 0, 0.562);
+
+.login-container{
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg,#a8ccfc,#e2cdf7);
+    padding: 20px;
+}
+
+.login-card{
+    width: 100%;
+    max-width: 350px;
+    background-color: $background-color;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: $card-shadow;
+}
+
+.login-header{
+    text-align: center;
+    margin-bottom: 30px;
+    h1{
+        color: $text-color;
+        margin-bottom: 8px;
+        font-size: 30px;
+    }
+
+    p{
+        color: #6b7280;
+        font-size: 15px;
+    }
+}
+
+.form-group{
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+    input{
+        padding: 10px;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+}
+
+.invinp{
+    color: $error-color;
+    margin-top: 5px;
+    font-size: 13px;
+}
+
+button{
+    width: 100%;
+    padding: 10px;
+    background-color: $primary-color;
+    color: $background-color;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    &:hover{
+        background-color: $primary-hover;
+    }
+}
+

@@ -1,0 +1,27 @@
+<div class="login-container">
+    <div class="login-card">
+
+        <div class="login-header">
+            <h1>Welcome Back</h1>
+            <p>Please sign in to continue</p>
+        </div>
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+            
+            <div class="form-group">
+                <input id="username" type="text" formControlName="username" placeholder="Enter your username">
+            </div>
+            @if(loginForm.get('username')?.touched && loginForm.get('username')?.invalid){
+            <p class="invinp">*Invalid Username</p>
+            }
+            <div class="form-group">
+                <input id="password" type="password" formControlName="password" placeholder="Enter your password">
+            </div>
+            @if(loginForm.get('password')?.touched && loginForm.get('password')?.invalid){
+            <p class="invinp">*Invalid Password</p>
+            }
+            <div class="form-group">
+                <button type="submit">Login</button>
+            </div>
+        </form>
+    </div>
+</div>
