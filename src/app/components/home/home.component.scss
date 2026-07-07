@@ -50,3 +50,21 @@ input{
     border-radius: 20px;
     width: 25%;
 }
+
+#pdf{
+    background-color: #c2d8f7;
+}
+
+#excel{
+    background-color: #e4d0f8;
+}
+
+.invalid-cell{
+    display: block;
+    background: #ffe5e5;
+    border: 1px solid red;
+    color: red;
+    padding: 6px;
+    border-radius: 4px;
+}
+

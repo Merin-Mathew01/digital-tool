@@ -1,20 +1,41 @@
 import { Component, inject, signal } from '@angular/core';
 import { ApiServicesService } from '../../services/api-services.service';
-import { switchMap } from 'rxjs';
-import { KENDO_GRID } from '@progress/kendo-angular-grid';
+// import { switchMap } from 'rxjs';
+import { CreateFormGroupArgs, KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, SaveEvent } from '@progress/kendo-angular-grid';
+import { fileExcelIcon, filePdfIcon, SVGIcon } from "@progress/kendo-svg-icons";
+import { ExcelExportData } from '@progress/kendo-angular-excel-export';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [KENDO_GRID],
+  imports: [KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, ReactiveFormsModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
 export class HomeComponent {
-  api=inject(ApiServicesService)
-  selected!:File;
+  api = inject(ApiServicesService)
+  selected!: File;
   gridData = signal<any[]>([])
   allEmployees = signal<any[]>([])
+  dataLoaded = false
+  filePdfIcon: SVGIcon = filePdfIcon;
+  fileExcelIcon: SVGIcon = fileExcelIcon;
+  fb = inject(FormBuilder)
+
+  createFormGroup = (args: CreateFormGroupArgs): FormGroup => {
+    const item = args.isNew ? {} : args.dataItem;
+
+    return this.fb.group({
+      ID: [Number(item.ID), [Validators.required, Validators.pattern('[0-9 ]*')]],
+      Name: [item.Name, [Validators.required, Validators.pattern('[a-zA-Z ]*')]],
+      Designation: [item.Designation, [Validators.required, Validators.pattern('[a-zA-Z/ ]*')]],
+      Department: [item.Department, [Validators.required, Validators.pattern('[a-zA-Z ]*')]],
+      Salary: [Number(item.Salary), [Validators.required, Validators.pattern('[0-9 ]*')]],
+      Status: [item.Status]
+    })
+  }
 
   // function to upload and store in db
   // uploadFile(event:Event){
@@ -36,29 +57,74 @@ export class HomeComponent {
   //   }
   // }
 
-  uploadFile(event:Event){
+  // fn to upload a excel file
+  uploadFile(event: Event) {
     const input = event.target as HTMLInputElement
-    if(input.files?.length){
+    if (input.files?.length) {
       const file = input.files[0]
       this.api.uploadExcelAPI(file).subscribe({
-          next:(res:any)=>{
-            this.gridData.set(res)
-            this.allEmployees.set(res)
-            console.log(this.gridData());
-          },error:(reason)=>{
-            console.log(reason);
-          }
-        })
+        next: (res: any) => {
+          this.gridData.set(res.map((emp: any) => this.validateData(emp)))
+          this.allEmployees.set(res.map((emp: any) => this.validateData(emp)))
+          this.dataLoaded = true
+          console.log(this.gridData());
+        }, error: (reason) => {
+          console.log(reason);
+        }
+      })
     }
   }
 
-  search(event:Event){
+  // search by employee name
+  search(event: Event) {
     const searchText = (event.target as HTMLInputElement).value
-    if(searchText){
-      this.gridData.set(this.allEmployees().filter(emp=>emp.Name.toLowerCase().includes(searchText.toLowerCase()))) 
-    }else{
+    if (searchText) {
+      this.gridData.set(this.allEmployees().filter(emp => emp.Name.toLowerCase().includes(searchText.toLowerCase())))
+    } else {
       this.gridData.set(this.allEmployees())
     }
   }
+
+  // FN TO store data for excel export
+  allData = (): ExcelExportData => {
+    return { data: this.gridData() }
+  }
+
+  validateData(data: any) {
+    const validation = {
+      ID: !/^\d+$/.test(data.ID),
+      Name: !/^[A-Za-z ]+$/.test(data.Name),
+      Designation: !/^[A-Za-z/ ]+$/.test(data.Designation),
+      Department: !/^[A-Za-z ]+$/.test(data.Department),
+      Status: !/^(Pending|Completed|Due|Cancelled)$/i.test(data.Status),
+      Salary: !/^\d+(\.\d+)?$/.test(data.Salary || data.Salary <= 5000)
+    }
+
+    return { ...data, validation, isInvalid: Object.values(validation).some(value => value) }
+    // return data.map((emp:any)=>({
+    //   ...emp,validation:{
+    //     ID:!/^\d+$/.test(emp.ID),
+    //     Name:!/^[A-Za-z ]+$/.test(emp.Name),
+    //     Designation:!/^[A-Za-z/ ]+$/.test(emp.Designation),
+    //     Department:!/^[A-Za-z ]+$/.test(emp.Department),
+    //     Status:!/^(Pending|Completed|Due|Cancelled)$/i.test(emp.Status),
+    //     Salary:!/^\d+(\.\d+)?$/.test(emp.Salary || emp.Salary<=5000),
+    //   },
+    //   isInvalid:!emp.ID || !emp.Name || !emp.Designation || !emp.Department || !emp.Status || !emp.Salary || emp.Salary<=5000
+    // }))
+  }
+
+  rowClass = (context: any) => ({
+    'invalid-row': context.dataItem.isInvalid
+  })
+
+  onSave(event: SaveEvent) {
+    const data = [...this.gridData()];
+    const updatedEmployee = {...event.dataItem,...event.formGroup.value};
+    data[event.rowIndex] = this.validateData(updatedEmployee);
+    this.gridData.set(data);
+    event.sender.closeRow(event.rowIndex);
+  }
+
 
 }

@@ -8,16 +8,74 @@
             Click here to Upload a excel file
         </div>
     </div>
-    @if(gridData().length>0){
+    @if(dataLoaded){
     <h2>Employee Data</h2>
     <input type="text" placeholder="Search by Employee Name.." (input)="search($event)">
-    <kendo-grid [kendoGridBinding]="gridData()" [pageable]="true" [pageSize]="10" filterable="menu">
-        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="ID" title="ID"> </kendo-grid-column>
-        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Name" title="Employee Name"> </kendo-grid-column>
-        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Designation" title="Designation"> </kendo-grid-column>
-        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Department" title="Department"> </kendo-grid-column>
-        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Status" title="Status"> </kendo-grid-column>
-        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"  field="Salary" title="Salary"> </kendo-grid-column>
+    <kendo-grid [kendoGridBinding]="gridData()" [kendoGridReactiveEditing]="createFormGroup" [pageable]="true"
+        [pageSize]="10" filterable="menu" [rowClass]="rowClass" (save)="onSave($event)">
+        <ng-template kendoGridToolbarTemplate>
+            <button kendoGridPDFCommand id="pdf" [svgIcon]="filePdfIcon"> Export to PDF</button>
+            <button id="excel" type="button" kendoGridExcelCommand [svgIcon]="fileExcelIcon">Export to Excel</button>
+        </ng-template>
+        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
+            field="ID" title="ID" editor="numeric">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <span [class.invalid-cell]="dataItem.validation.ID">{{dataItem.validation.ID?"Invalid
+                    ID":dataItem.ID}}</span>
+
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
+            field="Name" title="Employee Name" editor="text">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <span [class.invalid-cell]="dataItem.validation.Name">{{dataItem.validation.Name?"Invalid
+                    Name":dataItem.Name}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
+            field="Designation" title="Designation" editor="text">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <span [class.invalid-cell]="dataItem.validation.Designation">{{dataItem.validation.Designation?"Invalid
+                    Designation":dataItem.Designation}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
+            field="Department" title="Department" editor="text">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <span [class.invalid-cell]="dataItem.validation.Department">{{dataItem.validation.Department?"Invalid
+                    Department":dataItem.Department}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column filterVariant="multiCheckbox" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
+            field="Status" title="Status" editor="text">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <span [class.invalid-cell]="dataItem.validation.Status">{{dataItem.validation.Status?"Invalid
+                    Status":dataItem.Status}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
+            field="Salary" title="Salary" editor="numeric">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <span [class.invalid-cell]="dataItem.validation.Salary">{{dataItem.validation.Salary?"Invalid
+                    Salary":dataItem.Salary}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-command-column [width]="220">
+            <ng-template kendoGridCellTemplate let-isNew="isNew">
+                <button id="update" kendoGridEditCommand themeColor="primary">Edit</button>
+                <button id="delete" kendoGridRemoveCommand>Remove</button>
+                <button id="update" kendoGridSaveCommand>
+                    {{ isNew ? "Add" : "Update" }}
+                </button>
+                <button id="delete" kendoGridCancelCommand>
+                    {{ isNew ? "Discard changes" : "Cancel" }}
+                </button>
+            </ng-template>
+        </kendo-grid-command-column>
+        <kendo-grid-excel fileName="employees.xlsx" [fetchData]="allData"></kendo-grid-excel>
+        <kendo-grid-pdf fileName="employees.pdf" [delay]="1000" [allPages]="true" paperSize="A4"
+            [landscape]="true"></kendo-grid-pdf>
+        
     </kendo-grid>
     }
 </div>
