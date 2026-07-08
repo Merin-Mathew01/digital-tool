@@ -20,7 +20,7 @@ loginAPI(body:any){
 // }
 
 // getEmployeeDataAPI(){
-//   return this.http.get(`${this.server_URL}/excel/readdata`)
+//   return this.http.get(`${this.server_URL}/excel/data`)
 // }
 
 uploadExcelAPI(file:File){
@@ -29,4 +29,9 @@ uploadExcelAPI(file:File){
   return this.http.post(`${this.server_URL}/excel/readdata`,formData)
 }
 
+uploadPdfAPI(file:File){
+  const formData = new FormData()
+  formData.append('pdf',file)
+  return this.http.post(`${this.server_URL}/pdf/extract`,formData)
+}
 }

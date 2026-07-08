@@ -2,19 +2,29 @@
     <div class="welcome-section">
         <h1>Welcome</h1>
     </div>
-    <div class="upload-card">
-        <input (change)="uploadFile($event)" type="file" accept=".xlsx,.xls" hidden #fileInput>
-        <div class="drop-zone" (click)="fileInput.click()">
-            Click here to Upload a excel file
+    <div class="upload-container">
+        <div class="upload-card">
+            <input (change)="uploadExcelFile($event)" type="file" accept=".xlsx,.xls" hidden #excelInput>
+            <div class="drop-zone" (click)="excelInput.click()">
+                Click here to Upload a Excel file
+            </div>
+        </div>
+        <div class="upload-card">
+            <input (change)="uploadPdfFile($event)" type="file" accept=".pdf" hidden #pdfInput>
+            <div class="drop-zone" (click)="pdfInput.click()">
+                Click here to Upload a PDF file
+            </div>
         </div>
     </div>
+
     @if(dataLoaded){
     <h2>Employee Data</h2>
     <input type="text" placeholder="Search by Employee Name.." (input)="search($event)">
     <kendo-grid [kendoGridBinding]="gridData()" [kendoGridReactiveEditing]="createFormGroup" [pageable]="true"
         [pageSize]="10" filterable="menu" [rowClass]="rowClass" (save)="onSave($event)">
         <ng-template kendoGridToolbarTemplate>
-            <button kendoGridPDFCommand id="pdf" [svgIcon]="filePdfIcon"> Export to PDF</button>
+            <button themeColor="primary" kendoGridAddCommand>Add new</button>
+            <button (click)="exportPdf()" kendoGridPDFCommand id="pdf" [svgIcon]="filePdfIcon"> Export to PDF</button>
             <button id="excel" type="button" kendoGridExcelCommand [svgIcon]="fileExcelIcon">Export to Excel</button>
         </ng-template>
         <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
@@ -22,7 +32,6 @@
             <ng-template kendoGridCellTemplate let-dataItem>
                 <span [class.invalid-cell]="dataItem.validation.ID">{{dataItem.validation.ID?"Invalid
                     ID":dataItem.ID}}</span>
-
             </ng-template>
         </kendo-grid-column>
         <kendo-grid-column [filterable]="false" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}"
@@ -60,7 +69,8 @@
                     Salary":dataItem.Salary}}</span>
             </ng-template>
         </kendo-grid-column>
-        <kendo-grid-command-column [width]="220">
+        @if(!isExporting){
+            <kendo-grid-command-column [width]="220">
             <ng-template kendoGridCellTemplate let-isNew="isNew">
                 <button id="update" kendoGridEditCommand themeColor="primary">Edit</button>
                 <button id="delete" kendoGridRemoveCommand>Remove</button>
@@ -72,10 +82,17 @@
                 </button>
             </ng-template>
         </kendo-grid-command-column>
+        }
+        
         <kendo-grid-excel fileName="employees.xlsx" [fetchData]="allData"></kendo-grid-excel>
         <kendo-grid-pdf fileName="employees.pdf" [delay]="1000" [allPages]="true" paperSize="A4"
             [landscape]="true"></kendo-grid-pdf>
-        
+
     </kendo-grid>
+    }
+
+    @if(pdfText){
+        <h2>Extracted pdf text</h2>
+        <pre class="pdf-text">{{pdfText}}</pre>
     }
 </div>

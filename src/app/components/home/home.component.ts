@@ -1,7 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ViewChild } from '@angular/core';
 import { ApiServicesService } from '../../services/api-services.service';
 // import { switchMap } from 'rxjs';
-import { CreateFormGroupArgs, KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, SaveEvent } from '@progress/kendo-angular-grid';
+import { CreateFormGroupArgs, GridComponent, KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, SaveEvent } from '@progress/kendo-angular-grid';
 import { fileExcelIcon, filePdfIcon, SVGIcon } from "@progress/kendo-svg-icons";
 import { ExcelExportData } from '@progress/kendo-angular-excel-export';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,6 +15,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
   styleUrl: './home.component.scss'
 })
 export class HomeComponent {
+  @ViewChild('grid')
+  grid!:GridComponent
   api = inject(ApiServicesService)
   selected!: File;
   gridData = signal<any[]>([])
@@ -23,6 +25,8 @@ export class HomeComponent {
   filePdfIcon: SVGIcon = filePdfIcon;
   fileExcelIcon: SVGIcon = fileExcelIcon;
   fb = inject(FormBuilder)
+  pdfText = ""
+  isExporting = false
 
   createFormGroup = (args: CreateFormGroupArgs): FormGroup => {
     const item = args.isNew ? {} : args.dataItem;
@@ -58,7 +62,7 @@ export class HomeComponent {
   // }
 
   // fn to upload a excel file
-  uploadFile(event: Event) {
+  uploadExcelFile(event: Event) {
     const input = event.target as HTMLInputElement
     if (input.files?.length) {
       const file = input.files[0]
@@ -69,6 +73,23 @@ export class HomeComponent {
           this.dataLoaded = true
           console.log(this.gridData());
         }, error: (reason) => {
+          console.log(reason);
+        }
+      })
+    }
+  }
+
+  // fn to upload pdf file
+  uploadPdfFile(event:Event){
+    const input = event.target as HTMLInputElement
+    if (input.files?.length) {
+      const file = input.files[0]
+      this.api.uploadPdfAPI(file).subscribe({
+        next:(res:any)=>{
+          console.log(res);
+          this.pdfText = res.text
+          console.log(this.pdfText);
+        },error:(reason)=>{
           console.log(reason);
         }
       })
@@ -120,10 +141,25 @@ export class HomeComponent {
 
   onSave(event: SaveEvent) {
     const data = [...this.gridData()];
-    const updatedEmployee = {...event.dataItem,...event.formGroup.value};
-    data[event.rowIndex] = this.validateData(updatedEmployee);
+    const employee = this.validateData({...event.dataItem,...event.formGroup.value});
+    if(event.isNew){
+      data.push(employee)
+    }else{
+      data[event.rowIndex] = employee;
+    }
     this.gridData.set(data);
+    this.allEmployees.set(data)
     event.sender.closeRow(event.rowIndex);
+  }
+
+  exportPdf(){
+    this.isExporting = true
+    setTimeout(() => {
+      this.grid.saveAsPDF()
+      setTimeout(()=>{
+        this.isExporting = false
+      })
+    });
   }
 
 

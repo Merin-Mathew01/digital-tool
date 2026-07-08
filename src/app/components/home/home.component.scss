@@ -17,6 +17,13 @@ $primary:rgba(192, 162, 240, 0.87);
     }
 }
 
+.upload-container{
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+}
+
 .upload-card{
     display: flex;
     justify-content: center;
@@ -66,5 +73,13 @@ input{
     color: red;
     padding: 6px;
     border-radius: 4px;
+}
+
+.pdf-text{
+    white-space: pre-wrap;
+    background: $border;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid $border;
 }
 
