@@ -5,12 +5,14 @@ import { CreateFormGroupArgs, GridComponent, KENDO_GRID, KENDO_GRID_EXCEL_EXPORT
 import { fileExcelIcon, filePdfIcon, SVGIcon } from "@progress/kendo-svg-icons";
 import { ExcelExportData } from '@progress/kendo-angular-excel-export';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import {  ButtonsModule } from '@progress/kendo-angular-buttons';
 
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, ReactiveFormsModule],
+  imports: [KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, ReactiveFormsModule,ButtonsModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -27,6 +29,15 @@ export class HomeComponent {
   fb = inject(FormBuilder)
   pdfText = ""
   isExporting = false
+  username=""
+  role=""
+  route = inject(Router)
+
+
+  ngOnInit(){
+    this.username = sessionStorage.getItem('username') || ''
+    this.role = sessionStorage.getItem('role') || ''
+  }
 
   createFormGroup = (args: CreateFormGroupArgs): FormGroup => {
     const item = args.isNew ? {} : args.dataItem;
@@ -160,6 +171,11 @@ export class HomeComponent {
         this.isExporting = false
       })
     });
+  }
+
+  logout(){
+    sessionStorage.clear()
+    this.route.navigateByUrl('/')
   }
 
 

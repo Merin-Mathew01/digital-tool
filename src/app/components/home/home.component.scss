@@ -3,18 +3,48 @@ $border:#cbd5e1;
 $primary:rgba(192, 162, 240, 0.87);
 .landing-container{
     min-height: 100vh;
-    background: linear-gradient(135deg,#cfe0f7,#ecdffa);
+    background: linear-gradient(135deg,#cfe0f7,#e7d4fc);
     padding: 40px;
 }
 
 .welcome-section{
-    text-align: center;
+    padding: 10px;
+    background: linear-gradient(135deg,#bed2f1,#d1b0f3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: 35px;
+    border-radius: 8px;
     h1{
         font-size: 35px;
         color: $text;
         margin-bottom: 10px;
+        color: rgb(73, 108, 223);
     }
+}
+.user-info{
+    display: flex;
+    flex-direction: column;
+}
+.role-badge{
+    width: fit-content;
+    padding: 4px 10px;
+    margin-top: 4px;
+    background-color: #e8f0fe;
+    color: #bf42f0;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 8px;
+    
+}
+
+.logout-btn{
+    padding: 10px;
+    font-size: 15px;
+    background-color: #c42965;
+    color: white;
+    border: none;
+    border-radius: 8px;
 }
 
 .upload-container{

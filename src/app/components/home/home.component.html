@@ -1,8 +1,15 @@
 <div class="landing-container">
     <div class="welcome-section">
-        <h1>Welcome</h1>
+        <div class="user-info">
+            <h1>Welcome, {{username}}...</h1>
+            <span class="role-badge">{{role}}</span>
+        </div>
+        
+        
+        <button (click)="logout()" class="logout-btn">Logout</button>
     </div>
     <div class="upload-container">
+        
         <div class="upload-card">
             <input (change)="uploadExcelFile($event)" type="file" accept=".xlsx,.xls" hidden #excelInput>
             <div class="drop-zone" (click)="excelInput.click()">
@@ -23,7 +30,9 @@
     <kendo-grid [kendoGridBinding]="gridData()" [kendoGridReactiveEditing]="createFormGroup" [pageable]="true"
         [pageSize]="10" filterable="menu" [rowClass]="rowClass" (save)="onSave($event)">
         <ng-template kendoGridToolbarTemplate>
+            @if(role == "Admin"){
             <button themeColor="primary" kendoGridAddCommand>Add new</button>
+            }
             <button (click)="exportPdf()" kendoGridPDFCommand id="pdf" [svgIcon]="filePdfIcon"> Export to PDF</button>
             <button id="excel" type="button" kendoGridExcelCommand [svgIcon]="fileExcelIcon">Export to Excel</button>
         </ng-template>
@@ -70,8 +79,10 @@
             </ng-template>
         </kendo-grid-column>
         @if(!isExporting){
-            <kendo-grid-command-column [width]="220">
+            @if(role=="Admin"){
+        <kendo-grid-command-column [width]="220" title="Actions" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}">
             <ng-template kendoGridCellTemplate let-isNew="isNew">
+                
                 <button id="update" kendoGridEditCommand themeColor="primary">Edit</button>
                 <button id="delete" kendoGridRemoveCommand>Remove</button>
                 <button id="update" kendoGridSaveCommand>
@@ -80,10 +91,13 @@
                 <button id="delete" kendoGridCancelCommand>
                     {{ isNew ? "Discard changes" : "Cancel" }}
                 </button>
+           
+
             </ng-template>
         </kendo-grid-command-column>
+             }
         }
-        
+
         <kendo-grid-excel fileName="employees.xlsx" [fetchData]="allData"></kendo-grid-excel>
         <kendo-grid-pdf fileName="employees.pdf" [delay]="1000" [allPages]="true" paperSize="A4"
             [landscape]="true"></kendo-grid-pdf>
@@ -92,7 +106,7 @@
     }
 
     @if(pdfText){
-        <h2>Extracted pdf text</h2>
-        <pre class="pdf-text">{{pdfText}}</pre>
+    <h2>Extracted pdf text</h2>
+    <pre class="pdf-text">{{pdfText}}</pre>
     }
 </div>

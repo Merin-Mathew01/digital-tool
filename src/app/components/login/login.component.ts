@@ -19,7 +19,8 @@ export class LoginComponent {
   constructor(){
     this.loginForm = this.fb.group({
       username:['',[Validators.required, Validators.pattern('[a-zA-Z ]*')]],
-      password:['',[Validators.required, Validators.pattern('[a-zA-Z@!$#&0-9]*')]]
+      password:['',[Validators.required, Validators.pattern('[a-zA-Z@!$#&0-9]*')]],
+      role:['',Validators.required]
     })
   }
 
@@ -27,6 +28,10 @@ export class LoginComponent {
     if(this.loginForm.valid){
       this.api.loginAPI(this.loginForm.value).subscribe({
         next:((res:any)=>{
+          const username = this.loginForm.value.username
+          const role = this.loginForm.value.role
+          sessionStorage.setItem('username',username)
+          sessionStorage.setItem('role',role)
           alert(res.message)
           this.route.navigateByUrl('/employees')
         }),
