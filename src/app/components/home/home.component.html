@@ -4,12 +4,12 @@
             <h1>Welcome, {{username}}...</h1>
             <span class="role-badge">{{role}}</span>
         </div>
-        
-        
+
+
         <button (click)="logout()" class="logout-btn">Logout</button>
     </div>
     <div class="upload-container">
-        
+
         <div class="upload-card">
             <input (change)="uploadExcelFile($event)" type="file" accept=".xlsx,.xls" hidden #excelInput>
             <div class="drop-zone" (click)="excelInput.click()">
@@ -79,10 +79,11 @@
             </ng-template>
         </kendo-grid-column>
         @if(!isExporting){
-            @if(role=="Admin"){
-        <kendo-grid-command-column [width]="220" title="Actions" [headerStyle]="{ 'background-color': '#666' ,'color':'white'}">
+        @if(role=="Admin"){
+        <kendo-grid-command-column [width]="220" title="Actions"
+            [headerStyle]="{ 'background-color': '#666' ,'color':'white'}">
             <ng-template kendoGridCellTemplate let-isNew="isNew">
-                
+
                 <button id="update" kendoGridEditCommand themeColor="primary">Edit</button>
                 <button id="delete" kendoGridRemoveCommand>Remove</button>
                 <button id="update" kendoGridSaveCommand>
@@ -91,11 +92,11 @@
                 <button id="delete" kendoGridCancelCommand>
                     {{ isNew ? "Discard changes" : "Cancel" }}
                 </button>
-           
+
 
             </ng-template>
         </kendo-grid-command-column>
-             }
+        }
         }
 
         <kendo-grid-excel fileName="employees.xlsx" [fetchData]="allData"></kendo-grid-excel>
@@ -103,6 +104,47 @@
             [landscape]="true"></kendo-grid-pdf>
 
     </kendo-grid>
+    <div class="chart-filter">
+        <label>Sort Chart by Depatment:</label>
+        <kendo-dropdownlist style="width: 25%;" [data]="departments()" [value]="selectedDepartment"
+            (valueChange)="createBubbleChartData($event)"></kendo-dropdownlist>
+    </div>
+
+    <div class="chart-container">
+        <kendo-chart style="height: 600px; width: 100%;">
+            <kendo-chart-title color="#6863b1" text="Employee Salary Analysis"></kendo-chart-title>
+            <kendo-chart-series>
+                <kendo-chart-series-item type="bubble" [data]="chartData()" xField="x" yField="y" sizeField="size"
+                    colorField="color"></kendo-chart-series-item>
+            </kendo-chart-series>
+            <kendo-chart-x-axis>
+                <kendo-chart-x-axis-item color="#6863b1" [title]="{ text: 'Employee ID' }"></kendo-chart-x-axis-item>
+            </kendo-chart-x-axis>
+            <kendo-chart-y-axis>
+                <kendo-chart-y-axis-item color="#6863b1" [title]="{ text: 'Salary' }"></kendo-chart-y-axis-item>
+            </kendo-chart-y-axis>
+            <kendo-chart-tooltip [visible]="true">
+                <ng-template kendoChartSeriesTooltipTemplate let-dataItem="dataItem">
+                    <div>
+                        <strong>Name:</strong>{{dataItem.name}} <br>
+                        <strong>Department:</strong>{{dataItem.department}} <br>
+                        <strong>Designation:</strong>{{dataItem.designation}} <br>
+                    </div>
+                </ng-template>
+            </kendo-chart-tooltip>
+        </kendo-chart>
+
+        <div class="chart-legend">
+            @for(dept of departments().slice(1); track dept){
+            <div class="legend-item">
+                <span class="legend-color" [style.backgroundColor]="departmentColors[dept]"></span>
+                <span>{{dept}}</span>
+            </div>
+            }
+        </div>
+    </div>
+
+
     }
 
     @if(pdfText){

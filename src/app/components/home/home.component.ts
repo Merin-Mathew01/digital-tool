@@ -6,35 +6,70 @@ import { fileExcelIcon, filePdfIcon, SVGIcon } from "@progress/kendo-svg-icons";
 import { ExcelExportData } from '@progress/kendo-angular-excel-export';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import {  ButtonsModule } from '@progress/kendo-angular-buttons';
+import { ChartsModule } from '@progress/kendo-angular-charts';
+import { DropDownsModule } from '@progress/kendo-angular-dropdowns';
 
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, ReactiveFormsModule,ButtonsModule],
+  imports: [KENDO_GRID, KENDO_GRID_EXCEL_EXPORT, KENDO_GRID_PDF_EXPORT, ReactiveFormsModule, ChartsModule, DropDownsModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
 export class HomeComponent {
+  // for save fn to get grid 
   @ViewChild('grid')
-  grid!:GridComponent
+  grid!: GridComponent
+
   api = inject(ApiServicesService)
+
+  // to store selected file for import
   selected!: File;
+
+  // to store extracted data
   gridData = signal<any[]>([])
   allEmployees = signal<any[]>([])
+
+  // to display grid
   dataLoaded = false
+
+  // for pdf and excel icon
   filePdfIcon: SVGIcon = filePdfIcon;
   fileExcelIcon: SVGIcon = fileExcelIcon;
+
   fb = inject(FormBuilder)
+
+  // to store pdf extracted text
   pdfText = ""
+
+  // to not display the action btns while exporting pdf
   isExporting = false
-  username=""
-  role=""
+
+  // to store and display user details
+  username = ""
+  role = ""
+
   route = inject(Router)
+  // to store data displayed in chart
+  chartData = signal<any[]>([])
+
+  // to store colors for different departments
+  departmentColors: { [key: string]: string } = {
+    Business: '#43A047',
+    Design: '#E91E63',
+    Finance: '#FB8C00',
+    HR: '#8E24AA',
+    IT: '#00ACC1',
+    Marketing: '#EC407A',
+  }
+
+  // to store departments
+  departments = signal<any[]>([])
+  selectedDepartment = 'All'
 
 
-  ngOnInit(){
+  ngOnInit() {
     this.username = sessionStorage.getItem('username') || ''
     this.role = sessionStorage.getItem('role') || ''
   }
@@ -81,7 +116,10 @@ export class HomeComponent {
         next: (res: any) => {
           this.gridData.set(res.map((emp: any) => this.validateData(emp)))
           this.allEmployees.set(res.map((emp: any) => this.validateData(emp)))
+          const dept = ['All', ...new Set(this.gridData().map(emp => emp.Department))]
+          this.departments.set(dept)
           this.dataLoaded = true
+          this.createBubbleChartData()
           console.log(this.gridData());
         }, error: (reason) => {
           console.log(reason);
@@ -91,16 +129,16 @@ export class HomeComponent {
   }
 
   // fn to upload pdf file
-  uploadPdfFile(event:Event){
+  uploadPdfFile(event: Event) {
     const input = event.target as HTMLInputElement
     if (input.files?.length) {
       const file = input.files[0]
       this.api.uploadPdfAPI(file).subscribe({
-        next:(res:any)=>{
+        next: (res: any) => {
           console.log(res);
           this.pdfText = res.text
           console.log(this.pdfText);
-        },error:(reason)=>{
+        }, error: (reason) => {
           console.log(reason);
         }
       })
@@ -152,10 +190,10 @@ export class HomeComponent {
 
   onSave(event: SaveEvent) {
     const data = [...this.gridData()];
-    const employee = this.validateData({...event.dataItem,...event.formGroup.value});
-    if(event.isNew){
+    const employee = this.validateData({ ...event.dataItem, ...event.formGroup.value });
+    if (event.isNew) {
       data.push(employee)
-    }else{
+    } else {
       data[event.rowIndex] = employee;
     }
     this.gridData.set(data);
@@ -163,20 +201,41 @@ export class HomeComponent {
     event.sender.closeRow(event.rowIndex);
   }
 
-  exportPdf(){
+  exportPdf() {
     this.isExporting = true
     setTimeout(() => {
       this.grid.saveAsPDF()
-      setTimeout(()=>{
+      setTimeout(() => {
         this.isExporting = false
       })
     });
   }
 
-  logout(){
+  logout() {
     sessionStorage.clear()
     this.route.navigateByUrl('/')
   }
 
+  createBubbleChartData(department: string = "All" ) {
+    this.selectedDepartment=department
+    let employees = this.gridData()
+    if (this.selectedDepartment !== "All") {
+      employees=employees.filter(emp=>emp.Department==department)
+    }
+    const data = employees.map(emp => ({
+        x: Number(emp.ID),
+        y: Number(emp.Salary),
+        size: Number(emp.Salary) / 1000,
+        name: emp.Name,
+        color: this.departmentColors[emp.Department],
+        designation:emp.Designation,
+        department:emp.department
+      }))
+      console.log(data);
+
+      this.chartData.set(data)
+
+
+  }
 
 }

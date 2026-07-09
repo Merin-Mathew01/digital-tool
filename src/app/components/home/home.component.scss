@@ -113,3 +113,42 @@ input{
     border: 1px solid $border;
 }
 
+.chart-filter{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0px;
+
+    label{
+        font-size: 16px;
+        font-weight: 600px;
+        color: #6863b1;
+
+    }
+}
+
+.chart-container{
+    display: flex;
+}
+
+.chart-legend{
+   
+    background-color: #f7e6fa;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 180px;
+    padding: 25px 20px;
+}
+
+.legend-item{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.legend-color{
+    width: 16px;
+    height: 16px;
+    border-radius: 25%;
+}
