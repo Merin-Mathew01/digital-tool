@@ -41,7 +41,9 @@ export class HomeComponent {
   fb = inject(FormBuilder)
 
   // to store pdf extracted text
-  pdfText = ""
+  // pdfText = ""
+  pdfData = signal<any[]>([])
+  pdfColumns = signal<{title:string; field:string}[]>([])
 
   // to not display the action btns while exporting pdf
   isExporting = false
@@ -133,11 +135,24 @@ export class HomeComponent {
     const input = event.target as HTMLInputElement
     if (input.files?.length) {
       const file = input.files[0]
+      console.log(file);
+      
       this.api.uploadPdfAPI(file).subscribe({
         next: (res: any) => {
           console.log(res);
-          this.pdfText = res.text
-          console.log(this.pdfText);
+          this.pdfData.set(res.tables[0].rows)
+          console.log(this.pdfData());
+          if(this.pdfData().length>0){
+            this.pdfColumns.set(
+              Object.keys(this.pdfData()[0]).map(key=>({
+                title:key,
+                field:key
+              }))
+            )
+          }
+          
+          // this.pdfText = res.text
+          // console.log(this.pdfText);
         }, error: (reason) => {
           console.log(reason);
         }

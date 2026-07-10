@@ -147,8 +147,14 @@
 
     }
 
-    @if(pdfText){
-    <h2>Extracted pdf text</h2>
-    <pre class="pdf-text">{{pdfText}}</pre>
+    @if(pdfData().length>0){
+    <h2>Extracted PDF </h2>
+    <kendo-grid [data]="pdfData()">
+        @for (data of pdfColumns(); track data) {
+        <kendo-grid-column [headerStyle]="{ 'background-color': '#666' ,'color':'white'}" field="{{ data.field }}" title="{{ data.title }}">
+        </kendo-grid-column>
+        }
+    </kendo-grid>
+
     }
 </div>
