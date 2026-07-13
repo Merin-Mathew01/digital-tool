@@ -149,12 +149,16 @@
 
     @if(pdfData().length>0){
     <h2>Extracted PDF </h2>
-    <kendo-grid [data]="pdfData()">
-        @for (data of pdfColumns(); track data) {
-        <kendo-grid-column [headerStyle]="{ 'background-color': '#666' ,'color':'white'}" field="{{ data.field }}" title="{{ data.title }}">
+    @for(table of pdfData();track $index ){
+    <kendo-grid [data]="table.rows">
+        @for (data of pdfColumns()[$index]; track data.field) {
+        <kendo-grid-column [headerStyle]="{ 'background-color': '#666' ,'color':'white'}" field="{{ data.field }}"
+            title="{{ data.title }}">
         </kendo-grid-column>
         }
     </kendo-grid>
+    }
+
 
     }
 </div>

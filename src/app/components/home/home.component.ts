@@ -43,7 +43,7 @@ export class HomeComponent {
   // to store pdf extracted text
   // pdfText = ""
   pdfData = signal<any[]>([])
-  pdfColumns = signal<{title:string; field:string}[]>([])
+  pdfColumns = signal<any[]>([])
 
   // to not display the action btns while exporting pdf
   isExporting = false
@@ -140,14 +140,16 @@ export class HomeComponent {
       this.api.uploadPdfAPI(file).subscribe({
         next: (res: any) => {
           console.log(res);
-          this.pdfData.set(res.tables[0].rows)
+          this.pdfData.set(res.tables)
           console.log(this.pdfData());
           if(this.pdfData().length>0){
-            this.pdfColumns.set(
-              Object.keys(this.pdfData()[0]).map(key=>({
+            this.pdfColumns.set(res.tables.map((table:any)=>
+              Object.keys(table.rows[0]??{}).map(key=>({
                 title:key,
                 field:key
               }))
+            )
+              
             )
           }
           
